@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميكانيكا - الاختبار التفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --accent3: #f59e0b;
+    --accent4: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --correct: #10b981;
+    --wrong: #ef4444;
+    --glow: rgba(59,130,246,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.06) 0%, transparent 50%);
+  }
+
+/* HEADER */
+header {
+background: linear-gradient(135deg, #0d1b3e 0%, #1a2a4a 100%);
+border-bottom: 2px solid var(–border);
+padding: 20px 30px;
+text-align: center;
+position: sticky; top:0; z-index:100;
+box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+header h1 {
+font-family: ‘Tajawal’, sans-serif;
+font-size: 1.8rem; font-weight: 900;
+background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+background-clip: text;
+}
+header p { color: var(–text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+/* NAV TABS */
+.nav-tabs {
+display: flex; justify-content: center; gap: 8px;
+padding: 20px 20px 0;
+flex-wrap: wrap;
+}
+.tab-btn {
+background: var(–card); border: 1px solid var(–border);
+color: var(–text-muted); padding: 10px 20px;
+border-radius: 50px; cursor: pointer;
+font-family: ‘Cairo’, sans-serif; font-size: 0.9rem; font-weight: 600;
+transition: all 0.3s ease;
+}
+.tab-btn:hover { border-color: var(–accent); color: var(–text); }
+.tab-btn.active {
+background: linear-gradient(135deg, var(–accent), #2563eb);
+border-color: var(–accent); color: white;
+box-shadow: 0 0 20px var(–glow);
+}
+
+/* SECTIONS */
+.section { display:none; padding: 30px 20px; max-width: 900px; margin: 0 auto; }
+.section.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* CONCEPT CARDS */
+.concept-block {
+background: var(–card); border: 1px solid var(–border);
+border-radius: 16px; padding: 24px; margin-bottom: 20px;
+border-right: 4px solid var(–accent);
+transition: transform 0.2s;
+}
+.concept-block:hover { transform: translateX(-3px); }
+.concept-block.green { border-right-color: var(–accent2); }
+.concept-block.yellow { border-right-color: var(–accent3); }
+.concept-block.red { border-right-color: var(–accent4); }
+
+.concept-block h2 {
+font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;
+display: flex; align-items: center; gap: 10px;
+}
+.concept-block p { color: var(–text-muted); line-height: 1.9; font-size: 0.95rem; margin-bottom: 8px; }
+.badge {
+display: inline-block; padding: 3px 10px; border-radius: 20px;
+font-size: 0.75rem; font-weight: 700;
+background: rgba(59,130,246,0.2); color: var(–accent);
+}
+.badge.green { background: rgba(16,185,129,0.2); color: var(–accent2); }
+.badge.yellow { background: rgba(245,158,11,0.2); color: var(–accent3); }
+
+/* LAW BOXES */
+.law-box {
+background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05));
+border: 1px solid rgba(59,130,246,0.3);
+border-radius: 12px; padding: 16px; margin: 12px 0;
+font-family: monospace; direction: ltr; text-align: center;
+font-size: 1.1rem; color: #93c5fd; letter-spacing: 1px;
+}
+.law-box.green {
+background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.05));
+border-color: rgba(16,185,129,0.3); color: #6ee7b7;
+}
+.law-box.yellow {
+background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.05));
+border-color: rgba(245,158,11,0.3); color: #fcd34d;
+}
+.law-label { font-family: ‘Cairo’, sans-serif; font-size: 0.8rem; color: var(–text-muted); margin-bottom: 6px; }
+
+/* QUIZ */
+.quiz-controls {
+display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+align-items: center; justify-content: space-between;
+}
+.quiz-controls .score-box {
+background: var(–card); border: 1px solid var(–border);
+border-radius: 12px; padding: 10px 20px; font-size: 1rem; font-weight: 700;
+}
+.btn {
+padding: 10px 24px; border-radius: 50px; border: none;
+cursor: pointer; font-family: ‘Cairo’, sans-serif; font-weight: 700;
+font-size: 0.9rem; transition: all 0.2s;
+}
+.btn-primary { background: linear-gradient(135deg, var(–accent), #2563eb); color: white; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(–glow); }
+.btn-secondary { background: var(–card); border: 1px solid var(–border); color: var(–text); }
+.btn-success { background: linear-gradient(135deg, var(–correct), #059669); color: white; }
+.btn-danger { background: linear-gradient(135deg, var(–wrong), #dc2626); color: white; }
+
+/* QUESTION CARD */
+.q-card {
+background: var(–card); border: 1px solid var(–border);
+border-radius: 16px; padding: 24px; margin-bottom: 20px;
+position: relative; overflow: hidden;
+}
+.q-card::before {
+content: ‘’; position: absolute; top:0; right:0;
+width: 4px; height: 100%;
+background: linear-gradient(to bottom, var(–accent), var(–accent2));
+}
+.q-num {
+font-size: 0.75rem; color: var(–accent); font-weight: 700;
+text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;
+}
+.q-text { font-size: 1rem; font-weight: 600; margin-bottom: 18px; line-height: 1.7; }
+.options { display: grid; gap: 10px; }
+.option {
+background: rgba(255,255,255,0.03); border: 1px solid var(–border);
+border-radius: 10px; padding: 12px 16px; cursor: pointer;
+transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+font-size: 0.92rem; line-height: 1.5;
+}
+.option:hover:not(.disabled) { background: rgba(59,130,246,0.1); border-color: var(–accent); }
+.option .opt-letter {
+min-width: 28px; height: 28px; border-radius: 50%;
+background: rgba(255,255,255,0.08); display: flex;
+align-items: center; justify-content: center;
+font-weight: 700; font-size: 0.8rem; flex-shrink: 0;
+}
+.option.correct { background: rgba(16,185,129,0.15); border-color: var(–correct); }
+.option.correct .opt-letter { background: var(–correct); color: white; }
+.option.wrong { background: rgba(239,68,68,0.15); border-color: var(–wrong); }
+.option.wrong .opt-letter { background: var(–wrong); color: white; }
+.option.disabled { cursor: default; }
+
+.feedback {
+margin-top: 14px; padding: 12px 16px; border-radius: 10px;
+font-size: 0.9rem; font-weight: 600; display: none;
+}
+.feedback.correct-fb { background: rgba(16,185,129,0.15); border: 1px solid var(–correct); color: #6ee7b7; }
+.feedback.wrong-fb { background: rgba(239,68,68,0.15); border: 1px solid var(–wrong); color: #fca5a5; }
+.feedback.show { display: block; }
+
+/* TRUE FALSE */
+.tf-options { display: flex; gap: 12px; }
+.tf-btn {
+flex: 1; padding: 14px; border-radius: 12px;
+border: 1px solid var(–border); background: rgba(255,255,255,0.03);
+cursor: pointer; font-family: ‘Cairo’, sans-serif; font-size: 1rem; font-weight: 700;
+transition: all 0.2s; color: var(–text);
+}
+.tf-btn:hover:not(.disabled) { transform: translateY(-2px); }
+.tf-btn.true-btn:hover:not(.disabled) { background: rgba(16,185,129,0.2); border-color: var(–correct); }
+.tf-btn.false-btn:hover:not(.disabled) { background: rgba(239,68,68,0.2); border-color: var(–wrong); }
+.tf-btn.correct { background: rgba(16,185,129,0.2); border-color: var(–correct); color: #6ee7b7; }
+.tf-btn.wrong { background: rgba(239,68,68,0.2); border-color: var(–wrong); color: #fca5a5; }
+
+/* RESULTS */
+.results-box {
+background: var(–card); border: 1px solid var(–border);
+border-radius: 20px; padding: 30px; text-align: center; margin-top: 20px;
+}
+.results-box .big-score { font-size: 3rem; font-weight: 900; margin: 10px 0; }
+.results-box .msg { color: var(–text-muted); margin-bottom: 20px; }
+
+/* SECTION TITLE */
+.sec-title {
+text-align: center; margin-bottom: 28px;
+}
+.sec-title h2 {
+font-size: 1.5rem; font-weight: 900;
+background: linear-gradient(90deg, #60a5fa, #34d399);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.sec-title p { color: var(–text-muted); margin-top: 6px; font-size: 0.9rem; }
+
+/* DIVIDER */
+.divider {
+border: none; border-top: 1px solid var(–border);
+margin: 28px 0;
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* PROGRESS */
+.progress-bar { background: var(–border); border-radius: 10px; height: 6px; margin-bottom: 20px; }
+.progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(–accent), var(–accent2)); transition: width 0.5s; }
+
+/* EXAMPLE SOLVED */
+.example-card {
+background: var(–card); border: 1px solid var(–border);
+border-radius: 16px; padding: 24px; margin-bottom: 20px;
+}
+.example-card h3 { color: var(–accent3); font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+.step {
+display: flex; gap: 14px; align-items: flex-start;
+padding: 10px 0; border-bottom: 1px solid var(–border);
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+min-width: 30px; height: 30px; border-radius: 50%;
+background: linear-gradient(135deg, var(–accent), #2563eb);
+display: flex; align-items: center; justify-content: center;
+font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+}
+.step-content { direction: ltr; font-family: monospace; font-size: 0.95rem; color: #93c5fd; flex: 1; }
+.step-label { font-family: ‘Cairo’, sans-serif; font-size: 0.85rem; color: var(–text-muted); margin-bottom: 4px; direction: rtl; }
+
+/* SCORE TRACKER */
+#score-tracker {
+position: fixed; bottom: 20px; left: 20px;
+background: var(–card); border: 1px solid var(–border);
+border-radius: 50px; padding: 10px 20px;
+font-size: 0.85rem; font-weight: 700;
+box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+z-index: 200; display: none;
+}
+#score-tracker span { color: var(–accent2); }
+
+.emoji { font-size: 1.5rem; }
+</style>
+
+</head>
+<body>
+
+<header>
+  <h1>⚙️ ميكانيكا الهندسية — الاختبار التفاعلي الشامل</h1>
+  <p>GE210 | القوى · التوازن · العزوم · الأزواج</p>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showSection('concepts')">📚 المفاهيم والقوانين</button>
+  <button class="tab-btn" onclick="showSection('examples')">🔢 أمثلة محلولة</button>
+  <button class="tab-btn" onclick="showSection('mcq')">✏️ اختبار MCQ</button>
+  <button class="tab-btn" onclick="showSection('tf')">✅ صح وخطأ</button>
+</div>
+
+<!-- ======= SECTION 1: CONCEPTS ======= -->
+
+<div id="section-concepts" class="section active">
+  <div class="sec-title">
+    <h2>📚 المفاهيم الأساسية وأهم القوانين</h2>
+    <p>افهم الأساس أولاً — كل قانون مشروح بطريقة بسيطة</p>
+  </div>
+
+  <!-- FORCE -->
+
+  <div class="concept-block">
+    <h2>⬆️ القوة ومركباتها <span class="badge">Force Components</span></h2>
+    <p>القوة كمية متجهة (لها مقدار واتجاه). في الفضاء الثلاثي الأبعاد، أي قوة F تُكتب كمجموع مركبات على المحاور الثلاثة:</p>
+    <div class="law-label">الصيغة الديكارتية للقوة:</div>
+    <div class="law-box">F = Fx î + Fy ĵ + Fz k̂</div>
+    <div class="law-label">مقدار القوة (النظرية الفيثاغورية في 3D):</div>
+    <div class="law-box">F = √(Fx² + Fy² + Fz²)</div>
+    <p>المركبات تُحسب بضرب المقدار في cosine الزاوية مع كل محور:</p>
+    <div class="law-box">Fx = F·cosα , Fy = F·cosβ , Fz = F·cosγ</div>
+    <p style="margin-top:10px;">📌 <strong>القاعدة الذهبية:</strong> المركبة التي تكون <strong>متصلة مع الزاوية</strong> تأخذ Cos، والأخرى تأخذ Sin (في 2D).</p>
+  </div>
+
+  <!-- DIRECTION COSINES -->
+
+  <div class="concept-block green">
+    <h2>📐 زوايا الاتجاه <span class="badge green">Direction Cosines</span></h2>
+    <p>α، β، γ هي الزوايا التي يصنعها المتجه مع محاور x، y، z على التوالي. القانون الرئيسي:</p>
+    <div class="law-box green">cos²α + cos²β + cos²γ = 1</div>
+    <p>هذا القانون يُستخدم لإيجاد الزاوية المجهولة إذا عرفنا الاثنتين الأخريين.</p>
+    <div class="law-label">مثال: إذا كانت β=60° و γ=45°:</div>
+    <div class="law-box green">cos²α = 1 - cos²60° - cos²45° = 1 - 0.25 - 0.5 = 0.25 → cosα = ±0.5 → α = 60°</div>
+    <p>📌 نختار الإشارة الموجبة إذا كانت القوة في اتجاه المحور الموجب.</p>
+  </div>
+
+  <!-- RESULTANT -->
+
+  <div class="concept-block yellow">
+    <h2>🔀 المحصلة (Resultant Force) <span class="badge yellow">2D & 3D</span></h2>
+    <p>لإيجاد محصلة عدة قوى: نجمع المركبات على كل محور منفصلاً، ثم نحسب المقدار والزاوية.</p>
+    <div class="law-box yellow">ΣFx = F1x + F2x + ... , ΣFy = F1y + F2y + ...</div>
+    <div class="law-box yellow">FR = √((ΣFx)² + (ΣFy)²) , φ = tan⁻¹(ΣFy / ΣFx)</div>
+    <p>📌 المحصلة تكون <strong>أعظمية</strong> عندما تكون الزاوية بين القوتين = 0° (نفس الاتجاه)، و<strong>صفر</strong> عندما = 180° (اتجاهان متعاكسان).</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- EQUILIBRIUM -->
+
+  <div class="concept-block">
+    <h2>⚖️ الاتزان (Equilibrium) <span class="badge">∑F = 0</span></h2>
+    <p>الجسم يكون في حالة اتزان إذا كانت المحصلة الكلية لجميع القوى المؤثرة عليه = صفر. هذا يعني:</p>
+    <div class="law-box">∑Fx = 0 و ∑Fy = 0 (في ثنائي الأبعاد)</div>
+    <div class="law-box">∑Fx = 0 و ∑Fy = 0 و ∑Fz = 0 (في ثلاثي الأبعاد)</div>
+    <p>📌 الجسم المتزن: إما ساكن، أو يتحرك بسرعة ثابتة — لكنه <strong>لا يدور</strong>.</p>
+    <p>🔧 <strong>Free Body Diagram (FBD):</strong> رسم يُظهر جميع القوى المؤثرة — خطوة أساسية قبل أي حل!</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- MOMENT -->
+
+  <div class="concept-block red">
+    <h2>🔄 عزم القوة (Moment of Force) <span class="badge" style="background:rgba(239,68,68,0.2);color:#f87171;">Torque</span></h2>
+    <p>العزم هو أثر القوة الدوراني حول نقطة. يقاس بـ N·m.</p>
+    <div class="law-box" style="border-color:rgba(239,68,68,0.3);color:#fca5a5;">M = F × d</div>
+    <p>حيث <strong>d</strong> هي المسافة العمودية من نقطة الدوران إلى خط عمل القوة.</p>
+    <p>📌 العزم يكون <strong>أعظمياً</strong> عندما تكون الزاوية بين القوة والذراع = 90°</p>
+    <p>📌 العزم = <strong>صفر</strong> إذا مرت القوة بنفس نقطة الدوران (d = 0)</p>
+    <p>📌 العزم كمية <strong>متجهة</strong> (ليست سكالار)، لها اتجاه (عكس عقارب الساعة = موجب عادةً)</p>
+    <div class="law-box" style="border-color:rgba(239,68,68,0.3);color:#fca5a5;">M_max عند θ=90°: M = F × d × sin(90°) = F × d</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- COUPLE -->
+
+  <div class="concept-block green">
+    <h2>🔃 الزوج (Couple) <span class="badge green">Pure Rotation</span></h2>
+    <p>الزوج هو قوتان متساويتان في المقدار، متعاكستان في الاتجاه، ولا تقعان على نفس خط العمل.</p>
+    <div class="law-label">عزم الزوج:</div>
+    <div class="law-box green">M_couple = F × d</div>
+    <p>حيث <strong>d</strong> هي المسافة بين القوتين.</p>
+    <div class="grid-2" style="margin-top:12px;">
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:12px;">
+        <div style="color:var(--accent2);font-weight:700;margin-bottom:6px;">✅ الزوج يُحدث:</div>
+        <div style="color:var(--text-muted);font-size:0.9rem;">حركة دورانية فقط (بدون انتقال)</div>
+      </div>
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:12px;">
+        <div style="color:#f87171;font-weight:700;margin-bottom:6px;">❌ الزوج لا يُحدث:</div>
+        <div style="color:var(--text-muted);font-size:0.9rem;">حركة انتقالية (المحصلة = صفر)</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:10px;">
+    <button class="btn btn-primary" onclick="showSection('mcq')">🚀 ابدأ الاختبار الآن</button>
+  </div>
+</div>
+
+<!-- ======= SECTION 2: EXAMPLES ======= -->
+
+<div id="section-examples" class="section">
+  <div class="sec-title">
+    <h2>🔢 أمثلة محلولة خطوة بخطوة</h2>
+    <p>من محاضرات 3 و 4 و 5</p>
+  </div>
+
+  <!-- EXAMPLE LEC 3 -->
+
+  <div class="example-card">
+    <h3>📌 مثال (Lec 3) — ثلاث قوى على عمود خيمة | إيجاد المحصلة</h3>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">F₁=300N (↑) , F₂=450N (45°) , F₃=600N (نسبة 3:4:5)</p>
+
+```
+<div class="step">
+  <div class="step-num">1</div>
+  <div>
+    <div class="step-label">تحليل F₁ — تتجه للأعلى فقط (لا مركبة x)</div>
+    <div class="step-content">F₁y = +300 N , F₁x = 0</div>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">2</div>
+  <div>
+    <div class="step-label">تحليل F₃ = 600N بنسبة 3:4:5</div>
+    <div class="step-content">F₃x = 600 × (3/5) = +360 N<br>F₃y = 600 × (4/5) = +480 N</div>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">3</div>
+  <div>
+    <div class="step-label">تحليل F₂ = 450N بزاوية 45° (تتجه لليسار = x سالب)</div>
+    <div class="step-content">F₂x = -450 × cos45° = -318.2 N<br>F₂y = +450 × sin45° = +318.2 N</div>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">4</div>
+  <div>
+    <div class="step-label">جمع المركبات</div>
+    <div class="step-content">ΣFx = 360 + (-318.2) = +41.8 N<br>ΣFy = 300 + 480 + 318.2 = +1098.2 N</div>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">5</div>
+  <div>
+    <div class="step-label">المحصلة والزاوية</div>
+    <div class="step-content">FR = √(41.8² + 1098.2²) = <strong style="color:#fbbf24;">1099 N</strong><br>φ = tan⁻¹(1098.2 / 41.8) = <strong style="color:#fbbf24;">87.8°</strong></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- EXAMPLE LEC 4 P1 -->
+
+  <div class="example-card">
+    <h3>📌 مثال (Lec 4 / Problem 1) — إيجاد زاوية α للقوة F=200N</h3>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">المعطى: β=60°, γ=45° — المطلوب: α</p>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-label">تطبيق قانون مجموع مربعات الكوسين</div>
+        <div class="step-content">cos²α + cos²β + cos²γ = 1</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-label">التعويض</div>
+        <div class="step-content">cos²α + cos²(60°) + cos²(45°) = 1<br>cos²α + 0.25 + 0.5 = 1<br>cos²α = 0.25</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-label">الحل (نأخذ الموجب لأن القوة بجانب x الموجب)</div>
+        <div class="step-content">cosα = √0.25 = ±0.5 → <strong style="color:#fbbf24;">α = 60°</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE LEC 4 P2 -->
+
+  <div class="example-card">
+    <h3>📌 مثال (Lec 4 / Problem 2) — إيجاد زوايا الاتجاه لمحصلتين</h3>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">F₁={60j+80k}lb , F₂={50i-100j+100k}lb</p>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-label">جمع المتجهين</div>
+        <div class="step-content">ΣF = 50î + (-100+60)ĵ + (100+80)k̂ = 50î - 40ĵ + 180k̂</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-label">المقدار</div>
+        <div class="step-content">FR = √(50²+40²+180²) = √(2500+1600+32400) = <strong style="color:#fbbf24;">191 lb</strong></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-label">زوايا الاتجاه</div>
+        <div class="step-content">cosα = 50/191 = 0.26 → α = 74.9°<br>cosβ = -40/191 = -0.209 → β = 102°<br>cosγ = 180/191 = 0.942 → γ = 19.6°</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE LEC 5 -->
+
+  <div class="example-card">
+    <h3>📌 مثال (Lec 5 / Example 1) — اتزان النقطة A | إيجاد FAC و FAB</h3>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">FAB بزاوية 25°، FAC بزاوية 30°، قوة رأسية 600N</p>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-label">معادلة ∑Fx = 0</div>
+        <div class="step-content">FAC·cos30° - FAB·cos25° = 0</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-label">معادلة ∑Fy = 0</div>
+        <div class="step-content">-FAC·sin30° - FAB·sin25° + 600 = 0</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-label">الحل بالآلة الحاسبة (MODE→5→1)</div>
+        <div class="step-content">FAC = <strong style="color:#fbbf24;">663.8 N</strong><br>FAB = <strong style="color:#fbbf24;">634.3 N</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE LEC 5 EX4 -->
+
+  <div class="example-card">
+    <h3>📌 مثال (Lec 5 / Example 4) — دعم أسطوانة 60kg بكبلين</h3>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">كبل BA بنسبة 3:4:5، كبل BC بزاوية 45°، وزن D=60×9.81=588.6N</p>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-label">∑Fx = 0</div>
+        <div class="step-content">TC·cos45° - TA·(4/5) = 0</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-label">∑Fy = 0</div>
+        <div class="step-content">TC·sin45° + TA·(3/5) - 588.6 = 0</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-label">النتيجة</div>
+        <div class="step-content">TC = <strong style="color:#fbbf24;">475.6 N</strong><br>TA = <strong style="color:#fbbf24;">420.4 N</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= SECTION 3: MCQ ======= -->
+
+<div id="section-mcq" class="section">
+  <div class="sec-title">
+    <h2>✏️ اختبار الاختيار من متعدد</h2>
+    <p>19 سؤال شامل — اضغط على الإجابة لمعرفة الصحيح فوراً</p>
+  </div>
+
+  <div class="quiz-controls">
+    <div class="score-box">النتيجة: <span id="mcq-score" style="color:var(--accent2);">0</span> / <span id="mcq-total">0</span></div>
+    <button class="btn btn-secondary" onclick="resetMCQ()">🔄 إعادة الاختبار</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="mcq-progress" style="width:0%"></div></div>
+
+  <div id="mcq-container"></div>
+</div>
+
+<!-- ======= SECTION 4: TRUE/FALSE ======= -->
+
+<div id="section-tf" class="section">
+  <div class="sec-title">
+    <h2>✅ اختبار صح وخطأ</h2>
+    <p>8 جمل — حدد صح أو خطأ وتعلم السبب</p>
+  </div>
+
+  <div class="quiz-controls">
+    <div class="score-box">النتيجة: <span id="tf-score" style="color:var(--accent2);">0</span> / <span id="tf-total">0</span></div>
+    <button class="btn btn-secondary" onclick="resetTF()">🔄 إعادة الاختبار</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="tf-progress" style="width:0%"></div></div>
+
+  <div id="tf-container"></div>
+</div>
+
+<div id="score-tracker">📊 المجموع الكلي: <span id="total-score">0</span> / <span id="total-possible">0</span></div>
+
+<script>
+// ============ DATA ============
+const mcqData = [
+  {
+    q: "ما هو cosα للمتجه F = Ax + By + Cz؟ (حيث α هي الزاوية مع محور x)",
+    opts: ["B/F", "C/F", "A/F", "1"],
+    ans: 2,
+    explain: "cosα = Fx/F = A/F — المركبة على محور x مقسومة على مقدار القوة الكلي."
+  },
+  {
+    q: "ما هي المركبة على محور x للمتجه Aî + Bĵ + Ck̂ بمقدار F؟",
+    opts: ["B", "C", "F·cosα", "F·cosβ"],
+    ans: 2,
+    explain: "Fx = F·cosα — وهذا يساوي A في الصيغة الديكارتية."
+  },
+  {
+    q: "إذا كانت Fcosβ = 0، فماذا يعني ذلك؟",
+    opts: ["المركبة على محور x تساوي صفر", "المركبة على محور y تساوي صفر", "المركبة على محور z تساوي صفر", "β = 180°"],
+    ans: 1,
+    explain: "cosβ = 0 يعني β = 90°، أي القوة عمودية على محور y، وبالتالي مركبتها على y = صفر."
+  },
+  {
+    q: "أي العبارات صحيحة عن متجه القوة F؟",
+    opts: [
+      "F = Fcosβ + Fcosα + Fcosγ",
+      "F = Fsinβ + Fcosα + Fcosγ",
+      "F = Fcosβ + Fsinα + Fcosγ",
+      "F = Fcosβ + Fcosα + Fsinγ"
+    ],
+    ans: 0,
+    explain: "المتجه يُعبَّر عنه بـ: F⃗ = F·cosα î + F·cosβ ĵ + F·cosγ k̂، والمقدار = ما ذكر."
+  },
+  {
+    q: "المحصلة لقوتين تكون أكبر ما يمكن عندما تكون الزاوية بينهما:",
+    opts: ["0°", "45°", "90°", "180°"],
+    ans: 0,
+    explain: "عند زاوية 0° تتجه القوتان بنفس الاتجاه فتُضافان كلياً → محصلة أعظمية = F1 + F2."
+  },
+  {
+    q: "أي الشروط التالية يمثل اتزان الجسيم في بُعدين؟",
+    opts: ["∑Fx=0 و ∑Fy=0", "∑Fz=0", "∑M=0", "∑F=ma"],
+    ans: 0,
+    explain: "في الاتزان الثنائي الأبعاد: يجب أن يكون مجموع القوى الأفقية = 0 ومجموع القوى الرأسية = 0."
+  },
+  {
+    q: "جسيم في حالة اتزان تحت تأثير عدة قوى — المجموع المتجهي لكل القوى يساوي:",
+    opts: ["أكبر ما يمكن", "أصغر ما يمكن", "صفر", "لا نهاية"],
+    ans: 2,
+    explain: "تعريف الاتزان: ∑F = 0 — المجموع المتجهي لجميع القوى يساوي صفراً."
+  },
+  {
+    q: "أي من التالي غير صحيح لجسيم في حالة اتزان؟",
+    opts: ["القوة الخارجية الصافية = صفر", "قد يكون ساكناً", "قد يتحرك بسرعة ثابتة", "يجب أن يكون دائراً"],
+    ans: 3,
+    explain: "الجسيم المتزن لا يدور بالضرورة. الدوران يستلزم وجود عزم غير صفري."
+  },
+  {
+    q: "عزم القوة حول نقطة يُعرَّف بأنه:",
+    opts: ["القوة × الكتلة", "القوة × المسافة العمودية من النقطة إلى خط العمل", "القوة ÷ المسافة", "القوة × السرعة"],
+    ans: 1,
+    explain: "M = F × d حيث d هي المسافة العمودية (ذراع العزم) من نقطة الدوران إلى خط عمل القوة."
+  },
+  {
+    q: "عزم القوة يميل إلى إحداث:",
+    opts: ["حركة خطية", "اهتزازات", "حركة دورانية", "اتزان انتقالي"],
+    ans: 2,
+    explain: "العزم هو التأثير الدوراني للقوة — وهو ما يجعل الأجسام تدور حول محاور."
+  },
+  {
+    q: "إذا تضاعفت المسافة العمودية من محور الدوران، فماذا يحدث للعزم؟",
+    opts: ["يتنصف", "يتضاعف", "يبقى كما هو", "يصبح صفراً"],
+    ans: 1,
+    explain: "M = F × d — العزم يتناسب طردياً مع d، فإذا تضاعفت d تضاعف M."
+  },
+  {
+    q: "عزم القوة يكون أعظمياً عندما تكون الزاوية بين القوة وذراع العزم:",
+    opts: ["0°", "45°", "90°", "180°"],
+    ans: 2,
+    explain: "M = F × d × sinθ — يكون أعظمياً عند θ=90° لأن sin90°=1."
+  },
+  {
+    q: "أي من التالي يؤثر في قيمة عزم القوة؟",
+    opts: ["كتلة الجسم فقط", "اتجاه القوة فقط", "المسافة من نقطة الدوران فقط", "كلٌّ من اتجاه القوة والمسافة"],
+    ans: 3,
+    explain: "M = F × d × sinθ — تتأثر بمقدار القوة واتجاهها والمسافة معاً."
+  },
+  {
+    q: "عندما يكون المحصلة النهائية للعزوم المؤثرة على جسم = صفر، فالجسم يكون في:",
+    opts: ["حركة خطية", "اتزان دوراني", "حركة انتقالية", "سقوط حر"],
+    ans: 1,
+    explain: "∑M = 0 يعني الاتزان الدوراني — الجسم لا يدور."
+  },
+  {
+    q: "عزم القوة هو كمية:",
+    opts: ["سكالار", "متجهة", "شبه متجه", "تنسور"],
+    ans: 1,
+    explain: "العزم كمية متجهة — له مقدار واتجاه (محدد بقاعدة اليد اليمنى)."
+  },
+  {
+    q: "ما هو الزوج (Couple) في الميكانيكا؟",
+    opts: [
+      "قوتان متساويتان بنفس الاتجاه",
+      "قوتان غير متساويتين على نفس الخط",
+      "قوتان متساويتان ومتعاكستان وخطا عملهما لا يتطابقان",
+      "قوة واحدة تؤثر على جسم"
+    ],
+    ans: 2,
+    explain: "الزوج: F و -F متساويتان بالمقدار، متعاكستان بالاتجاه، وخطا عملهما متوازيان (لا يتطابقان)."
+  },
+  {
+    q: "عزم الزوج يساوي:",
+    opts: ["صفر", "حاصل ضرب القوة × المسافة بين القوتين", "مجموع القوتين", "يعتمد على الكتلة"],
+    ans: 1,
+    explain: "M_couple = F × d حيث d هي المسافة العمودية بين القوتين."
+  },
+  {
+    q: "أي العبارات التالية صحيحة عن الزوج؟",
+    opts: [
+      "يُحدث حركة انتقالية",
+      "له قوة محصلة",
+      "يُحدث حركة دورانية فقط",
+      "له عزم كلي = صفر"
+    ],
+    ans: 2,
+    explain: "الزوج: القوة المحصلة = 0 (لا انتقال)، لكنه يُحدث عزماً دوارياً صافياً."
+  },
+  {
+    q: "زوج من قوتين كل منها 20N وتفصل بينهما مسافة 0.5m. عزم الزوج = ؟",
+    opts: ["5 N·m", "10 N·m", "2.5 N·m", "0 N·m"],
+    ans: 1,
+    explain: "M = F × d = 20 × 0.5 = 10 N·m"
+  }
+];
+
+const tfData = [
+  {
+    q: "إذا أثّرت قوتان متعاكستان بمقدار متساوٍ على جسم، فإن الجسم يكون في حالة اتزان.",
+    ans: true,
+    explain: "صحيح — القوتان تتلاشيان وتكون المحصلة = صفر، وهو تعريف الاتزان."
+  },
+  {
+    q: "النظام يكون في اتزان إذا كان مجموع القوى المؤثرة عليه غير صفر.",
+    ans: false,
+    explain: "خطأ — يجب أن يكون ∑F = 0 للاتزان. إذا كانت المحصلة غير صفر، يوجد تسارع."
+  },
+  {
+    q: "مقدار المحصلة لقوتين في مستوٍ واحد يزداد كلما زادت الزاوية بينهما.",
+    ans: false,
+    explain: "خطأ — FR = √(F1²+F2²+2F1F2cosθ). عندما تزداد θ من 0° إلى 180°، يقل cosθ فتقل المحصلة."
+  },
+  {
+    q: "عزم القوة يكون دائماً صفراً إذا مرّت القوة بنقطة الدوران.",
+    ans: true,
+    explain: "صحيح — عندما تمر القوة بنقطة الدوران، المسافة العمودية d = 0، فيكون M = F × 0 = 0."
+  },
+  {
+    q: "عزم القوة كمية سكالار.",
+    ans: false,
+    explain: "خطأ — عزم القوة كمية متجهة، لها مقدار واتجاه يُحدَّد بقاعدة اليد اليمنى."
+  },
+  {
+    q: "حساب عزم القوة يتم دائماً بالنسبة لنقطة معينة.",
+    ans: true,
+    explain: "صحيح — العزم يُحسب دائماً بالنسبة لنقطة محددة أو محور دوران."
+  },
+  {
+    q: "الزوج يتكون من قوتين متساويتين ومتعاكستين تقعان على نفس خط العمل.",
+    ans: false,
+    explain: "خطأ — إذا كانتا على نفس خط العمل تتلاشيان تماماً. في الزوج: خطا العمل متوازيان (غير متطابقَيْن)."
+  },
+  {
+    q: "الزوج يُحدث حركة انتقالية ودورانية معاً.",
+    ans: false,
+    explain: "خطأ — القوة المحصلة للزوج = صفر، فلا حركة انتقالية. يُحدث حركة دورانية فقط."
+  }
+];
+
+// ============ STATE ============
+let mcqAnswered = new Array(mcqData.length).fill(false);
+let mcqCorrect = 0;
+let tfAnswered = new Array(tfData.length).fill(false);
+let tfCorrect = 0;
+
+// ============ INIT ============
+function init() {
+  buildMCQ();
+  buildTF();
+}
+
+function buildMCQ() {
+  const container = document.getElementById('mcq-container');
+  container.innerHTML = '';
+  mcqAnswered = new Array(mcqData.length).fill(false);
+  mcqCorrect = 0;
+  updateMCQScore();
+
+  mcqData.forEach((item, idx) => {
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    const optsHTML = item.opts.map((opt, i) => `
+      <div class="option" id="mcq-opt-${idx}-${i}" onclick="answerMCQ(${idx}, ${i})">
+        <div class="opt-letter">${letters[i]}</div>
+        <div>${opt}</div>
+      </div>
+    `).join('');
+
+    container.innerHTML += `
+      <div class="q-card" id="mcq-card-${idx}">
+        <div class="q-num">سؤال ${idx+1} من ${mcqData.length}</div>
+        <div class="q-text">${item.q}</div>
+        <div class="options" id="mcq-opts-${idx}">${optsHTML}</div>
+        <div class="feedback" id="mcq-fb-${idx}"></div>
+      </div>
+    `;
+  });
+  document.getElementById('mcq-total').textContent = mcqData.length;
+}
+
+function answerMCQ(qIdx, chosenIdx) {
+  if (mcqAnswered[qIdx]) return;
+  mcqAnswered[qIdx] = true;
+
+  const item = mcqData[qIdx];
+  const opts = document.querySelectorAll(`#mcq-opts-${qIdx} .option`);
+  opts.forEach(o => o.classList.add('disabled'));
+
+  opts[item.ans].classList.add('correct');
+  if (chosenIdx !== item.ans) {
+    opts[chosenIdx].classList.add('wrong');
+  } else {
+    mcqCorrect++;
+  }
+
+  const fb = document.getElementById(`mcq-fb-${qIdx}`);
+  const isRight = chosenIdx === item.ans;
+  fb.className = `feedback ${isRight ? 'correct-fb' : 'wrong-fb'} show`;
+  fb.innerHTML = `${isRight ? '✅ إجابة صحيحة!' : '❌ إجابة خاطئة!'} <br><strong>الشرح:</strong> ${item.explain}`;
+
+  updateMCQScore();
+}
+
+function updateMCQScore() {
+  const answered = mcqAnswered.filter(Boolean).length;
+  document.getElementById('mcq-score').textContent = mcqCorrect;
+  const pct = (answered / mcqData.length) * 100;
+  document.getElementById('mcq-progress').style.width = pct + '%';
+  updateTotalScore();
+}
+
+function resetMCQ() { buildMCQ(); }
+
+// TF
+function buildTF() {
+  const container = document.getElementById('tf-container');
+  container.innerHTML = '';
+  tfAnswered = new Array(tfData.length).fill(false);
+  tfCorrect = 0;
+  updateTFScore();
+
+  tfData.forEach((item, idx) => {
+    container.innerHTML += `
+      <div class="q-card" id="tf-card-${idx}">
+        <div class="q-num">جملة ${idx+1} من ${tfData.length}</div>
+        <div class="q-text">${item.q}</div>
+        <div class="tf-options">
+          <button class="tf-btn true-btn" id="tf-true-${idx}" onclick="answerTF(${idx}, true)">✅ صح</button>
+          <button class="tf-btn false-btn" id="tf-false-${idx}" onclick="answerTF(${idx}, false)">❌ خطأ</button>
+        </div>
+        <div class="feedback" id="tf-fb-${idx}"></div>
+      </div>
+    `;
+  });
+  document.getElementById('tf-total').textContent = tfData.length;
+}
+
+function answerTF(qIdx, chosen) {
+  if (tfAnswered[qIdx]) return;
+  tfAnswered[qIdx] = true;
+
+  const item = tfData[qIdx];
+  const trueBtn = document.getElementById(`tf-true-${qIdx}`);
+  const falseBtn = document.getElementById(`tf-false-${qIdx}`);
+  trueBtn.classList.add('disabled'); falseBtn.classList.add('disabled');
+  trueBtn.onclick = null; falseBtn.onclick = null;
+
+  const isRight = chosen === item.ans;
+  if (isRight) {
+    tfCorrect++;
+    (item.ans ? trueBtn : falseBtn).classList.add('correct');
+  } else {
+    (chosen ? trueBtn : falseBtn).classList.add('wrong');
+    (item.ans ? trueBtn : falseBtn).classList.add('correct');
+  }
+
+  const fb = document.getElementById(`tf-fb-${qIdx}`);
+  fb.className = `feedback ${isRight ? 'correct-fb' : 'wrong-fb'} show`;
+  fb.innerHTML = `${isRight ? '✅ صحيح!' : '❌ خطأ!'} — الإجابة الصحيحة: <strong>${item.ans ? 'صح' : 'خطأ'}</strong><br><strong>الشرح:</strong> ${item.explain}`;
+
+  updateTFScore();
+}
+
+function updateTFScore() {
+  const answered = tfAnswered.filter(Boolean).length;
+  document.getElementById('tf-score').textContent = tfCorrect;
+  const pct = (answered / tfData.length) * 100;
+  document.getElementById('tf-progress').style.width = pct + '%';
+  updateTotalScore();
+}
+
+function resetTF() { buildTF(); }
+
+function updateTotalScore() {
+  const total = mcqCorrect + tfCorrect;
+  const possible = mcqAnswered.filter(Boolean).length + tfAnswered.filter(Boolean).length;
+  document.getElementById('total-score').textContent = total;
+  document.getElementById('total-possible').textContent = possible;
+  document.getElementById('score-tracker').style.display = possible > 0 ? 'block' : 'none';
+}
+
+// NAV
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+init();
+</script>
+
+</body>
+</html>
